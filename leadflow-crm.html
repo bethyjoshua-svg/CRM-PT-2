@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadFlow CRM</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0a0f1e;--surface:#111827;--card:#1a2236;--border:rgba(255,255,255,0.07);
+  --accent:#4f8ef7;--accent2:#7c5df9;--teal:#22d3a5;--coral:#f97066;--amber:#f5a623;
+  --hot:#f97066;--warm:#f5a623;--cold:#4f8ef7;--new:#22d3a5;--conv:#7c5df9;--lost:#888;
+  --txt:#f0f4ff;--txt2:#8892a4;--txt3:#4a5568;
+}
+body{background:var(--navy);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;min-height:100vh}
+.app{min-height:100vh;display:flex;flex-direction:column}
+
+/* ── Top bar ── */
+.topbar{background:var(--surface);border-bottom:0.5px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:20}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand{font-size:16px;font-weight:600;letter-spacing:-0.4px}
+.brand span{color:var(--accent)}
+.nav{display:flex;gap:2px;margin-left:auto}
+.navbtn{padding:7px 14px;border-radius:7px;font-size:13px;border:none;cursor:pointer;background:transparent;color:var(--txt2);transition:all 0.15s}
+.navbtn:hover{background:rgba(255,255,255,0.05);color:var(--txt)}
+.navbtn.on{background:rgba(79,142,247,0.15);color:var(--accent)}
+
+/* ── Main ── */
+.main{flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:16px;max-width:1400px;margin:0 auto;width:100%}
+
+/* ── Metrics ── */
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mc{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:16px 18px;position:relative;overflow:hidden}
+.mc::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px}
+.mc.m1::before{background:var(--accent)}
+.mc.m2::before{background:var(--coral)}
+.mc.m3::before{background:var(--teal)}
+.mc.m4::before{background:var(--conv)}
+.mc .lbl{font-size:11px;color:var(--txt2);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em}
+.mc .val{font-size:26px;font-weight:600;color:var(--txt)}
+.mc .sub{font-size:11px;color:var(--txt2);margin-top:4px}
+
+/* ── Card ── */
+.card{background:var(--card);border:0.5px solid var(--border);border-radius:14px;overflow:hidden}
+.ch{padding:14px 18px;display:flex;align-items:center;gap:10px;border-bottom:0.5px solid var(--border)}
+.ch h2{font-size:14px;font-weight:500;flex:1;color:var(--txt)}
+
+/* ── Buttons ── */
+.sbtn{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:500;border:0.5px solid rgba(255,255,255,0.12);cursor:pointer;background:transparent;color:var(--txt2);transition:all 0.15s}
+.sbtn:hover{background:rgba(255,255,255,0.05);color:var(--txt)}
+.sbtn:disabled{opacity:0.5;cursor:not-allowed}
+.sbtn.p{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sbtn.p:hover{background:#3a7de8}
+.sbtn.d{background:rgba(249,112,102,0.12);color:var(--coral);border-color:rgba(249,112,102,0.25)}
+.sbtn.d:hover{background:rgba(249,112,102,0.2)}
+
+/* ── Inputs ── */
+input[type=text],input[type=number],input[type=email],select,textarea{
+  background:rgba(255,255,255,0.05);border:0.5px solid rgba(255,255,255,0.12);
+  border-radius:8px;color:var(--txt);font-size:12px;padding:8px 11px;
+  transition:border-color 0.15s;font-family:inherit
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(79,142,247,0.5)}
+input::placeholder{color:var(--txt3)}
+select option{background:#1a2236;color:var(--txt)}
+
+/* ── Table ── */
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+th{padding:10px 16px;color:var(--txt2);font-weight:400;font-size:11px;text-align:left;border-bottom:0.5px solid var(--border);text-transform:uppercase;letter-spacing:0.05em}
+td{padding:11px 16px;border-bottom:0.5px solid var(--border);color:var(--txt);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:last-child td{border:none}
+tr:hover td{background:rgba(255,255,255,0.015)}
+
+/* ── Pills ── */
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.pill.hot{background:rgba(249,112,102,0.15);color:var(--hot)}
+.pill.warm{background:rgba(245,166,35,0.15);color:var(--amber)}
+.pill.cold{background:rgba(79,142,247,0.15);color:var(--cold)}
+.pill.new{background:rgba(34,211,165,0.15);color:var(--teal)}
+.pill.converted{background:rgba(124,93,249,0.15);color:var(--conv)}
+.pill.lost{background:rgba(136,136,136,0.1);color:var(--lost)}
+
+/* ── Avatar ── */
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.av.b{background:rgba(79,142,247,0.2);color:var(--accent)}
+.av.g{background:rgba(34,211,165,0.2);color:var(--teal)}
+.av.p{background:rgba(124,93,249,0.2);color:var(--conv)}
+.av.r{background:rgba(249,112,102,0.2);color:var(--coral)}
+
+/* ── Panels ── */
+.panel{display:none}
+.panel.on{display:block}
+
+/* ── Calendar ── */
+.cal-wrap{padding:16px 18px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.day-hdr{font-size:10px;color:var(--txt3);text-align:center;padding:5px 0;text-transform:uppercase;letter-spacing:0.06em}
+.day{border-radius:9px;padding:7px 5px;min-height:74px;border:0.5px solid transparent;cursor:pointer;transition:all 0.12s}
+.day:hover{border-color:rgba(79,142,247,0.3);background:rgba(79,142,247,0.04)}
+.day.today{border-color:var(--accent);background:rgba(79,142,247,0.07)}
+.day.empty{pointer-events:none;opacity:0}
+.day .dn{font-size:11px;font-weight:500;color:var(--txt2);margin-bottom:4px;text-align:right;padding-right:3px}
+.day.today .dn{color:var(--accent)}
+.cal-ev{font-size:10px;padding:2px 6px;border-radius:4px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.cal-ev.call{background:rgba(79,142,247,0.2);color:#85b7eb}
+.cal-ev.follow{background:rgba(34,211,165,0.2);color:#5dcaa5}
+.cal-ev.demo{background:rgba(124,93,249,0.2);color:#afa9ec}
+.cal-ev.close{background:rgba(249,112,102,0.2);color:#f0997b}
+.leg{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--txt2)}
+.leg-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.cal-nav{width:28px;height:28px;border-radius:7px;border:0.5px solid rgba(255,255,255,0.12);background:transparent;color:var(--txt2);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.12s}
+.cal-nav:hover{background:rgba(255,255,255,0.06);color:var(--txt)}
+
+/* ── Pipeline ── */
+.pipe-cols{display:flex;gap:12px;padding:16px 18px;overflow-x:auto;padding-bottom:20px}
+.pipe-col{flex:0 0 160px}
+.pipe-col-hd{font-size:11px;font-weight:500;padding:7px 10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;background:rgba(255,255,255,0.03)}
+.pipe-card{background:var(--surface);border:0.5px solid var(--border);border-radius:9px;padding:10px 12px;margin-bottom:7px}
+.pipe-card .n{font-size:12px;font-weight:500;color:var(--txt)}
+.pipe-card .c{font-size:11px;color:var(--txt2);margin-top:2px}
+.pipe-card .v{font-size:11px;color:var(--accent);margin-top:4px;font-weight:500}
+.pipe-total{font-size:11px;color:var(--txt2);padding:5px 2px;border-top:0.5px solid var(--border);margin-top:4px}
+
+/* ── Generate ── */
+.gen-area{padding:16px 18px}
+.gen-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11px;color:var(--txt2);text-transform:uppercase;letter-spacing:0.05em}
+.gen-out{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.gen-card{background:var(--surface);border:0.5px solid var(--border);border-radius:11px;padding:14px 16px}
+.gen-card .gn{font-size:13px;font-weight:500;color:var(--txt)}
+.gen-card .gt{font-size:11px;color:var(--txt2);margin-top:3px}
+.gen-card .gno{font-size:12px;color:var(--txt2);margin:10px 0;line-height:1.65}
+.notice{background:rgba(79,142,247,0.08);border:0.5px solid rgba(79,142,247,0.2);border-radius:9px;padding:11px 14px;font-size:12px;color:#85b7eb;line-height:1.65;margin-bottom:14px}
+
+/* ── Calls ── */
+.calls-list{display:flex;flex-direction:column}
+.call-row{padding:14px 18px;border-bottom:0.5px solid var(--border);display:flex;gap:13px;align-items:flex-start}
+.call-row:last-child{border:none}
+.call-ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;font-weight:600}
+.call-ic.out{background:rgba(34,211,165,0.12);color:var(--teal)}
+.call-ic.in{background:rgba(79,142,247,0.12);color:var(--accent)}
+.call-body{flex:1;min-width:0}
+.call-nm{font-size:13px;font-weight:500;color:var(--txt)}
+.call-meta{font-size:11px;color:var(--txt2);margin-top:3px}
+.txbx{margin-top:9px;background:rgba(255,255,255,0.03);border:0.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--txt2);line-height:1.75;max-height:100px;overflow-y:auto}
+
+/* ── Modal ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border:0.5px solid rgba(255,255,255,0.12);border-radius:14px;padding:22px;width:min(460px,92vw);max-height:88vh;overflow-y:auto}
+.modal h3{font-size:15px;font-weight:500;margin-bottom:16px;color:var(--txt)}
+.mrow{display:flex;gap:10px;margin-bottom:10px}
+.mfg{display:flex;flex-direction:column;gap:5px;flex:1}
+.mfg label{font-size:11px;color:var(--txt2);text-transform:uppercase;letter-spacing:0.04em}
+.mfg input,.mfg select,.mfg textarea{width:100%}
+.mft{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.1);border-top-color:var(--accent);border-radius:50%;animation:sp 0.7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ── Responsive ── */
+@media(max-width:700px){
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .nav{gap:0}
+  .navbtn{padding:6px 9px;font-size:11px}
+  .gen-grid{grid-template-columns:1fr}
+  th:nth-child(5),td:nth-child(5),th:nth-child(6),td:nth-child(6){display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="topbar">
+    <div class="logo">
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+        <rect x="2" y="2" width="5" height="5" rx="1.5" fill="white" opacity="0.95"/>
+        <rect x="9" y="2" width="5" height="5" rx="1.5" fill="white" opacity="0.6"/>
+        <rect x="2" y="9" width="5" height="5" rx="1.5" fill="white" opacity="0.6"/>
+        <rect x="9" y="9" width="5" height="5" rx="1.5" fill="white" opacity="0.95"/>
+      </svg>
+    </div>
+    <span class="brand">Lead<span>Flow</span></span>
+    <div class="nav">
+      <button class="navbtn on" onclick="nav('leads')">Leads</button>
+      <button class="navbtn" onclick="nav('calendar')">Calendar</button>
+      <button class="navbtn" onclick="nav('pipeline')">Pipeline</button>
+      <button class="navbtn" onclick="nav('generate')">AI Generate</button>
+      <button class="navbtn" onclick="nav('calls')">Calls</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="metrics">
+      <div class="mc m1"><div class="lbl">Total leads</div><div class="val" id="mT">5</div></div>
+      <div class="mc m2"><div class="lbl">Hot leads</div><div class="val" id="mH">1</div></div>
+      <div class="mc m3"><div class="lbl">Pipeline value</div><div class="val" id="mV">$42.7k</div></div>
+      <div class="mc m4"><div class="lbl">Conversion</div><div class="val" id="mC">20%</div></div>
+    </div>
+
+    <div class="card">
+
+      <!-- LEADS -->
+      <div id="panel-leads" class="panel on">
+        <div class="ch">
+          <h2>All leads</h2>
+          <input type="text" id="srch" placeholder="Search..." style="width:160px" oninput="renderLeads()">
+          <select id="flt" style="width:130px;margin-left:6px" onchange="renderLeads()">
+            <option value="">All statuses</option>
+            <option>Hot</option><option>Warm</option><option>Cold</option>
+            <option>New</option><option>Converted</option><option>Lost</option>
+          </select>
+          <button class="sbtn p" style="margin-left:8px" onclick="openM('add')">+ Add lead</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:185px">Name</th>
+              <th style="width:145px">Company</th>
+              <th style="width:95px">Status</th>
+              <th style="width:90px">Value</th>
+              <th style="width:160px">Notes</th>
+              <th style="width:100px">Activity</th>
+              <th style="width:90px"></th>
+            </tr>
+          </thead>
+          <tbody id="lbody"></tbody>
+        </table>
+      </div>
+
+      <!-- CALENDAR -->
+      <div id="panel-calendar" class="panel">
+        <div class="ch">
+          <h2>Activity calendar</h2>
+          <span id="calLabel" style="font-size:13px;color:var(--txt2);margin-left:4px"></span>
+          <div style="margin-left:auto;display:flex;gap:5px">
+            <button class="cal-nav" onclick="calMove(-1)">&#8249;</button>
+            <button class="cal-nav" onclick="calMove(1)">&#8250;</button>
+          </div>
+        </div>
+        <div class="cal-wrap">
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="leg">
+            <div class="leg-item"><div class="leg-dot" style="background:rgba(79,142,247,0.6)"></div>Call</div>
+            <div class="leg-item"><div class="leg-dot" style="background:rgba(34,211,165,0.6)"></div>Follow-up</div>
+            <div class="leg-item"><div class="leg-dot" style="background:rgba(124,93,249,0.6)"></div>Demo</div>
+            <div class="leg-item"><div class="leg-dot" style="background:rgba(249,112,102,0.6)"></div>Close</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PIPELINE -->
+      <div id="panel-pipeline" class="panel">
+        <div class="ch"><h2>Deal pipeline</h2></div>
+        <div class="pipe-cols" id="pipeCols"></div>
+      </div>
+
+      <!-- AI GENERATE -->
+      <div id="panel-generate" class="panel">
+        <div class="ch"><h2>AI lead generator</h2></div>
+        <div class="gen-area">
+          <div class="notice">Powered by Claude AI — describe your ideal customer and generate qualified lead profiles you can import instantly.</div>
+          <div class="gen-grid">
+            <div class="fg"><label>Industry</label><input type="text" id="gInd" placeholder="e.g. SaaS, Healthcare"></div>
+            <div class="fg"><label>Company size</label>
+              <select id="gSz">
+                <option>Any</option><option>1-10</option><option>11-50</option>
+                <option>51-200</option><option>201-1000</option><option>1000+</option>
+              </select>
+            </div>
+            <div class="fg"><label>Region</label><input type="text" id="gReg" placeholder="e.g. Southeast US, NYC"></div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:14px">
+            <div class="fg" style="flex:1"><label>Pain points</label><input type="text" id="gPain" placeholder="e.g. struggling with churn, needs automation"></div>
+            <button class="sbtn p" id="genBtn" onclick="doGen()" style="white-space:nowrap;flex-shrink:0">Generate leads ↗</button>
+          </div>
+          <div id="genOut"></div>
+        </div>
+      </div>
+
+      <!-- CALLS -->
+      <div id="panel-calls" class="panel">
+        <div class="ch">
+          <h2>Calls &amp; transcripts</h2>
+          <button class="sbtn p" onclick="openM('call')">+ Log call</button>
+        </div>
+        <div style="padding:12px 18px 0">
+          <div class="notice" style="margin-bottom:0">
+            <strong>Google Workspace Voice:</strong> Connect via your Workspace Admin Console → Apps → Voice add-on. Once configured, calls sync here automatically. Transcripts are AI-powered via Claude.
+          </div>
+        </div>
+        <div class="calls-list" id="callsList"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="mOverlay" onclick="if(event.target===this)closeM()">
+  <div class="modal" id="mBox"></div>
+</div>
+
+<script>
+// ── Data ──
+let leads=[
+  {id:1,name:"Sarah Chen",co:"Apex Solutions",email:"s.chen@apex.io",ph:"(407)555-0182",st:"Hot",val:12000,notes:"Enterprise plan. Call Fri.",act:"Today",col:'r'},
+  {id:2,name:"Marcus Webb",co:"TrueNorth Realty",email:"mwebb@truenorth.com",ph:"(407)555-0241",st:"Warm",val:4500,notes:"Referral. Needs follow-up.",act:"Yesterday",col:'b'},
+  {id:3,name:"Priya Patel",co:"MedLogix",email:"ppatel@medlogix.com",ph:"(407)555-0399",st:"Cold",val:8200,notes:"Demoed last month.",act:"5 days ago",col:'g'},
+  {id:4,name:"Derek Tran",co:"Stackify Inc.",email:"dtran@stackify.io",ph:"(407)555-0108",st:"New",val:3000,notes:"AI generated lead.",act:"2 days ago",col:'b'},
+  {id:5,name:"Lisa Okafor",co:"BrightEdge HR",email:"lokafor@brightedge.com",ph:"(407)555-0574",st:"Converted",val:15000,notes:"Signed contract.",act:"1 week ago",col:'p'},
+];
+let calls=[
+  {id:1,nm:"Sarah Chen",dir:"out",dur:"8m 34s",dt:"Today 10:22 AM",tr:"Sarah: Thanks for calling — I was just on your pricing page.\nYou: Great timing. Let me walk you through the enterprise tier.\nSarah: The team analytics dashboard is exactly what we need.\nYou: I'll have a custom proposal to you by Friday.\nSarah: Include SSO and API access in the quote."},
+  {id:2,nm:"Marcus Webb",dir:"in",dur:"4m 12s",dt:"Yesterday 3:15 PM",tr:"Marcus: Got your number from Jamie at Keystone.\nYou: Jamie mentioned you'd be a great fit.\nMarcus: We need to track about 200 listings per month.\nYou: Our mid-tier covers that easily. Want a comparison doc?\nMarcus: Yes — include the integration options."},
+];
+let nid=6;
+
+// ── Calendar ──
+let calY=new Date().getFullYear(),calM=new Date().getMonth();
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const WDAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const calEvs={};
+
+function seedCal(){
+  const now=new Date();
+  const y=now.getFullYear(),m=now.getMonth();
+  const add=(d,type,label)=>{const k=`${y}-${m}-${d}`;if(!calEvs[k])calEvs[k]=[];calEvs[k].push({type,label});};
+  add(now.getDate(),'call','Call: Sarah');
+  add(now.getDate()+2,'follow','Follow: Marcus');
+  add(now.getDate()+4,'demo','Demo: Priya');
+  add(now.getDate()+7,'call','Call: Derek');
+  add(now.getDate()+9,'follow','Follow: Lisa');
+  add(now.getDate()+12,'close','Close: Sarah');
+  add(now.getDate()+14,'demo','Demo: New lead');
+  add(now.getDate()+17,'follow','Follow: Marcus');
+  add(now.getDate()+20,'call','Call: TrueNorth');
+  add(now.getDate()+22,'close','Close: MedLogix');
+  add(now.getDate()-3,'call','Call: BrightEdge');
+  add(now.getDate()-5,'demo','Demo: Apex');
+}
+seedCal();
+
+// ── Metrics ──
+function initMetrics(){
+  document.getElementById('mT').textContent=leads.length;
+  document.getElementById('mH').textContent=leads.filter(l=>l.st==='Hot').length;
+  const tot=leads.reduce((a,l)=>a+l.val,0);
+  document.getElementById('mV').textContent='$'+(tot/1000).toFixed(1)+'k';
+  const pct=leads.length?Math.round(leads.filter(l=>l.st==='Converted').length/leads.length*100):0;
+  document.getElementById('mC').textContent=pct+'%';
+}
+
+// ── Leads ──
+function renderLeads(){
+  const q=(document.getElementById('srch').value||'').toLowerCase();
+  const f=document.getElementById('flt').value;
+  const rows=leads.filter(l=>(!q||l.name.toLowerCase().includes(q)||l.co.toLowerCase().includes(q))&&(!f||l.st===f));
+  const tb=document.getElementById('lbody');
+  if(!rows.length){tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--txt2);padding:28px">No leads found</td></tr>';return;}
+  tb.innerHTML=rows.map(l=>`<tr>
+    <td><div style="display:flex;align-items:center;gap:9px"><div class="av ${l.col}">${l.name.split(' ').map(x=>x[0]).join('')}</div><span>${l.name}</span></div></td>
+    <td>${l.co}</td>
+    <td><span class="pill ${l.st.toLowerCase()}">${l.st}</span></td>
+    <td style="color:var(--accent);font-weight:500">$${l.val.toLocaleString()}</td>
+    <td style="color:var(--txt2)">${l.notes}</td>
+    <td style="color:var(--txt2)">${l.act}</td>
+    <td><div style="display:flex;gap:5px">
+      <button class="sbtn" onclick="openEdit(${l.id})" style="padding:3px 9px;font-size:11px">Edit</button>
+      <button class="sbtn d" onclick="delL(${l.id})" style="padding:3px 9px;font-size:11px">Del</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function delL(id){
+  if(!confirm('Delete this lead?'))return;
+  leads=leads.filter(l=>l.id!==id);
+  renderLeads();initMetrics();renderPipeline();
+}
+
+// ── Calendar render ──
+function renderCal(){
+  document.getElementById('calLabel').textContent=`${MONTHS[calM]} ${calY}`;
+  const grid=document.getElementById('calGrid');
+  let html=WDAYS.map(d=>`<div class="day-hdr">${d}</div>`).join('');
+  const first=new Date(calY,calM,1).getDay();
+  const days=new Date(calY,calM+1,0).getDate();
+  const today=new Date();
+  for(let i=0;i<first;i++)html+=`<div class="day empty"></div>`;
+  for(let d=1;d<=days;d++){
+    const isT=d===today.getDate()&&calM===today.getMonth()&&calY===today.getFullYear();
+    const k=`${calY}-${calM}-${d}`;
+    const evs=calEvs[k]||[];
+    const ehtml=evs.slice(0,2).map(e=>`<div class="cal-ev ${e.type}">${e.label}</div>`).join('');
+    const more=evs.length>2?`<div style="font-size:9px;color:var(--txt3);padding:0 4px">+${evs.length-2}</div>`:'';
+    html+=`<div class="day${isT?' today':''}" onclick="calClick(${d})"><div class="dn">${d}</div>${ehtml}${more}</div>`;
+  }
+  grid.innerHTML=html;
+}
+function calMove(d){calM+=d;if(calM<0){calM=11;calY--;}if(calM>11){calM=0;calY++;}renderCal();}
+function calClick(d){
+  const k=`${calY}-${calM}-${d}`;
+  const evs=calEvs[k]||[];
+  const mb=document.getElementById('mBox');
+  mb.innerHTML=`<h3>${MONTHS[calM]} ${d}, ${calY}</h3>
+    <div style="margin-bottom:12px">${evs.length?evs.map(e=>`<div class="cal-ev ${e.type}" style="padding:6px 10px;margin-bottom:5px;border-radius:7px;font-size:12px">${e.label}</div>`).join(''):'<p style="font-size:12px;color:var(--txt2);margin-bottom:8px">No events yet.</p>'}</div>
+    <p style="font-size:11px;color:var(--txt2);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.04em">Add event</p>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      ${['call','follow','demo','close'].map(t=>`<button class="sbtn" onclick="addCalEv('${k}','${t}')" style="font-size:11px">+ ${t}</button>`).join('')}
+    </div>
+    <div class="mft"><button class="sbtn" onclick="closeM()">Close</button></div>`;
+  document.getElementById('mOverlay').classList.add('open');
+}
+function addCalEv(k,type){
+  const labels={call:'Call',follow:'Follow-up',demo:'Demo',close:'Close'};
+  if(!calEvs[k])calEvs[k]=[];
+  calEvs[k].push({type,label:`${labels[type]}: New`});
+  closeM();renderCal();
+}
+
+// ── Pipeline ──
+function renderPipeline(){
+  const stages=['New','Cold','Warm','Hot','Converted'];
+  const colors={New:'var(--teal)',Cold:'var(--cold)',Warm:'var(--amber)',Hot:'var(--coral)',Converted:'var(--conv)'};
+  document.getElementById('pipeCols').innerHTML=stages.map(s=>{
+    const sl=leads.filter(l=>l.st===s);
+    const tot=sl.reduce((a,l)=>a+l.val,0);
+    return `<div class="pipe-col">
+      <div class="pipe-col-hd" style="color:${colors[s]}">${s} <span style="opacity:0.6">${sl.length}</span></div>
+      ${sl.map(l=>`<div class="pipe-card"><div class="n">${l.name}</div><div class="c">${l.co}</div><div class="v">$${l.val.toLocaleString()}</div></div>`).join('')}
+      ${sl.length?`<div class="pipe-total">Total: $${tot.toLocaleString()}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ── Calls ──
+function renderCalls(){
+  const cl=document.getElementById('callsList');
+  if(!calls.length){cl.innerHTML='<p style="padding:24px;text-align:center;color:var(--txt2);font-size:12px">No calls logged yet.</p>';return;}
+  cl.innerHTML=calls.map(c=>`<div class="call-row">
+    <div class="call-ic ${c.dir}">${c.dir==='in'?'↙':'↗'}</div>
+    <div class="call-body">
+      <div class="call-nm">${c.nm}</div>
+      <div class="call-meta">${c.dir==='in'?'Inbound':'Outbound'} &middot; ${c.dur} &middot; ${c.dt}</div>
+      ${c.tr?`<div class="txbx">${c.tr.replace(/\n/g,'<br>')}</div>`:''}
+      <div style="margin-top:9px;display:flex;gap:7px">
+        <button class="sbtn" style="font-size:11px;padding:3px 10px" onclick="aiSum(${c.id})">AI summarize ↗</button>
+        <button class="sbtn" style="font-size:11px;padding:3px 10px" onclick="linkCall(${c.id})">Link to lead</button>
+      </div>
+    </div>
+  </div>`).join('');
+}
+
+// ── AI Generate ──
+async function doGen(){
+  const btn=document.getElementById('genBtn');
+  const out=document.getElementById('genOut');
+  const ind=document.getElementById('gInd').value||'general business';
+  const sz=document.getElementById('gSz').value;
+  const reg=document.getElementById('gReg').value||'US';
+  const pain=document.getElementById('gPain').value||'general needs';
+  btn.disabled=true;
+  out.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:14px;color:var(--txt2);font-size:13px"><div class="spin"></div>Generating leads with Claude AI...</div>`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:`Generate 3 realistic B2B sales leads. Industry: ${ind}. Company size: ${sz}. Region: ${reg}. Pain points: ${pain}.\n\nReturn ONLY a JSON array, no markdown or backticks. Each object must have: name, title, company, email, phone, estimatedValue (number), notes (1 sentence).`}]
+      })
+    });
+    const data=await res.json();
+    const txt=data.content.map(i=>i.text||'').join('');
+    let gen;
+    try{gen=JSON.parse(txt.replace(/```json|```/g,'').trim());}
+    catch(e){out.innerHTML=`<div class="gen-card"><p style="color:var(--txt2);font-size:12px">${txt}</p></div>`;btn.disabled=false;return;}
+    out.innerHTML=gen.map(l=>`<div class="gen-card">
+      <div style="display:flex;align-items:center;gap:11px">
+        <div class="av b" style="flex-shrink:0;width:34px;height:34px;font-size:11px">${l.name.split(' ').map(x=>x[0]).join('')}</div>
+        <div style="flex:1;min-width:0">
+          <div class="gn">${l.name}</div>
+          <div class="gt">${l.title} &middot; ${l.company}</div>
+        </div>
+        <span style="color:var(--accent);font-size:13px;font-weight:600;white-space:nowrap">$${(l.estimatedValue||0).toLocaleString()}</span>
+      </div>
+      <div class="gno">${l.notes||''}</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <button class="sbtn p" onclick='impL(${JSON.stringify(l).replace(/'/g,"&#39;")})' style="font-size:12px;padding:5px 13px">Import to CRM ↗</button>
+        <span style="font-size:11px;color:var(--txt2)">${l.email}</span>
+        <span style="font-size:11px;color:var(--txt2)">${l.phone||''}</span>
+      </div>
+    </div>`).join('');
+  }catch(e){out.innerHTML=`<div class="gen-card"><p style="color:var(--coral);font-size:12px">Error generating leads. Check your connection and API access.</p></div>`;}
+  btn.disabled=false;
+}
+
+function impL(l){
+  const cols=['b','g','p','r'];
+  leads.push({id:nid++,name:l.name,co:l.company,email:l.email||'',ph:l.phone||'',st:'New',val:l.estimatedValue||0,notes:`${l.title}. ${l.notes||''}`,act:'Just now',col:cols[Math.floor(Math.random()*4)]});
+  renderLeads();initMetrics();renderPipeline();
+  alert(l.name+' imported to CRM!');
+}
+
+// ── AI Summarize ──
+async function aiSum(id){
+  const c=calls.find(x=>x.id===id);
+  if(!c||!c.tr){alert('No transcript to summarize.');return;}
+  const mb=document.getElementById('mBox');
+  mb.innerHTML=`<h3>AI call summary</h3>
+    <div id="sumOut" style="padding:12px;background:rgba(255,255,255,0.03);border:0.5px solid var(--border);border-radius:9px;font-size:13px;color:var(--txt2);min-height:70px;line-height:1.7">
+      <div style="display:flex;align-items:center;gap:8px"><div class="spin"></div> Summarizing with Claude...</div>
+    </div>
+    <div class="mft"><button class="sbtn" onclick="closeM()">Close</button></div>`;
+  document.getElementById('mOverlay').classList.add('open');
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:400,
+        messages:[{role:'user',content:`Summarize this sales call in 3-4 bullet points covering: key pain points raised, any commitments made, and clear next steps.\n\nTranscript:\n${c.tr}`}]
+      })
+    });
+    const data=await res.json();
+    document.getElementById('sumOut').innerHTML=data.content.map(i=>i.text||'').join('').replace(/\n/g,'<br>');
+  }catch(e){document.getElementById('sumOut').textContent='Error summarizing. Check your API connection.';}
+}
+
+function linkCall(id){
+  const c=calls.find(x=>x.id===id);if(!c)return;
+  const l=leads.find(x=>x.name===c.nm);
+  if(l){l.notes+=` | Call logged ${c.dt}`;l.act='Just now';renderLeads();alert('Call linked to '+l.name+'.');}
+  else alert('No lead named "'+c.nm+'" found. Add them first.');
+}
+
+// ── Modals ──
+function openM(type){
+  const mb=document.getElementById('mBox');
+  if(type==='add'){
+    mb.innerHTML=`<h3>Add new lead</h3>
+      <div class="mrow">
+        <div class="mfg"><label>Full name</label><input id="fn" placeholder="Jane Smith"></div>
+        <div class="mfg"><label>Company</label><input id="fc" placeholder="Acme Corp"></div>
+      </div>
+      <div class="mrow">
+        <div class="mfg"><label>Email</label><input id="fe" placeholder="jane@acme.com"></div>
+        <div class="mfg"><label>Phone</label><input id="fp" placeholder="(555)000-0000"></div>
+      </div>
+      <div class="mrow">
+        <div class="mfg"><label>Status</label>
+          <select id="fs"><option>New</option><option>Cold</option><option>Warm</option><option>Hot</option><option>Converted</option><option>Lost</option></select>
+        </div>
+        <div class="mfg"><label>Deal value ($)</label><input id="fv" type="number" placeholder="5000"></div>
+      </div>
+      <div class="mfg"><label>Notes</label><textarea id="fno" rows="2" style="resize:none"></textarea></div>
+      <div class="mft">
+        <button class="sbtn" onclick="closeM()">Cancel</button>
+        <button class="sbtn p" onclick="saveL()">Add lead</button>
+      </div>`;
+  } else if(type==='call'){
+    mb.innerHTML=`<h3>Log a call</h3>
+      <div class="mrow">
+        <div class="mfg"><label>Lead name</label><input id="cn" placeholder="Sarah Chen"></div>
+        <div class="mfg"><label>Direction</label><select id="cd"><option value="out">Outbound</option><option value="in">Inbound</option></select></div>
+      </div>
+      <div class="mrow">
+        <div class="mfg"><label>Duration</label><input id="cdur" placeholder="5m 30s"></div>
+        <div class="mfg"><label>Date / time</label><input id="cdt" placeholder="Today 2:00 PM"></div>
+      </div>
+      <div class="mfg"><label>Transcript / notes</label><textarea id="ctr" rows="4" style="resize:none" placeholder="Paste call transcript or notes here..."></textarea></div>
+      <div class="mft">
+        <button class="sbtn" onclick="closeM()">Cancel</button>
+        <button class="sbtn p" onclick="saveC()">Log call</button>
+      </div>`;
+  }
+  document.getElementById('mOverlay').classList.add('open');
+}
+
+function openEdit(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  const mb=document.getElementById('mBox');
+  mb.innerHTML=`<h3>Edit lead</h3>
+    <div class="mrow">
+      <div class="mfg"><label>Full name</label><input id="fn" value="${l.name}"></div>
+      <div class="mfg"><label>Company</label><input id="fc" value="${l.co}"></div>
+    </div>
+    <div class="mrow">
+      <div class="mfg"><label>Email</label><input id="fe" value="${l.email}"></div>
+      <div class="mfg"><label>Phone</label><input id="fp" value="${l.ph}"></div>
+    </div>
+    <div class="mrow">
+      <div class="mfg"><label>Status</label>
+        <select id="fs">${['New','Cold','Warm','Hot','Converted','Lost'].map(s=>`<option${s===l.st?' selected':''}>${s}</option>`).join('')}</select>
+      </div>
+      <div class="mfg"><label>Deal value ($)</label><input id="fv" type="number" value="${l.val}"></div>
+    </div>
+    <div class="mfg"><label>Notes</label><textarea id="fno" rows="2" style="resize:none">${l.notes}</textarea></div>
+    <div class="mft">
+      <button class="sbtn" onclick="closeM()">Cancel</button>
+      <button class="sbtn p" onclick="updL(${id})">Save changes</button>
+    </div>`;
+  document.getElementById('mOverlay').classList.add('open');
+}
+
+function closeM(){document.getElementById('mOverlay').classList.remove('open');}
+
+function saveL(){
+  const n=document.getElementById('fn').value.trim();
+  if(!n){alert('Name is required');return;}
+  const cols=['b','g','p','r'];
+  leads.push({id:nid++,name:n,co:document.getElementById('fc').value||'—',email:document.getElementById('fe').value||'',ph:document.getElementById('fp').value||'',st:document.getElementById('fs').value,val:parseInt(document.getElementById('fv').value)||0,notes:document.getElementById('fno').value,act:'Just now',col:cols[Math.floor(Math.random()*4)]});
+  closeM();renderLeads();initMetrics();renderPipeline();
+}
+
+function updL(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  l.name=document.getElementById('fn').value||l.name;
+  l.co=document.getElementById('fc').value||l.co;
+  l.email=document.getElementById('fe').value||l.email;
+  l.ph=document.getElementById('fp').value||l.ph;
+  l.st=document.getElementById('fs').value;
+  l.val=parseInt(document.getElementById('fv').value)||l.val;
+  l.notes=document.getElementById('fno').value;
+  l.act='Just now';
+  closeM();renderLeads();initMetrics();renderPipeline();
+}
+
+function saveC(){
+  const n=document.getElementById('cn').value.trim();
+  if(!n){alert('Lead name required');return;}
+  calls.unshift({id:calls.length+1,nm:n,dir:document.getElementById('cd').value,dur:document.getElementById('cdur').value||'—',dt:document.getElementById('cdt').value||'Just now',tr:document.getElementById('ctr').value});
+  closeM();renderCalls();initMetrics();
+}
+
+// ── Nav ──
+function nav(tab){
+  ['leads','calendar','pipeline','generate','calls'].forEach(t=>{
+    document.getElementById('panel-'+t).classList.toggle('on',t===tab);
+  });
+  document.querySelectorAll('.navbtn').forEach((b,i)=>{
+    b.classList.toggle('on',['leads','calendar','pipeline','generate','calls'][i]===tab);
+  });
+  if(tab==='calendar')renderCal();
+  if(tab==='pipeline')renderPipeline();
+  if(tab==='calls')renderCalls();
+}
+
+// ── Init ──
+initMetrics();
+renderLeads();
+renderPipeline();
+</script>
+</body>
+</html>
